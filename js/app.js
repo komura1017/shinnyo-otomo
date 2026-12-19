@@ -2,7 +2,7 @@ import { db, newId, requestPersist } from './db.js';
 import { buildBackupFile, shareBackupFile, readBackupFile, restoreBackup } from './backup.js';
 import { parseCalendarPdf, saveCalendar, eventsForDate, calendarStatus } from './calendar.js';
 
-const APP_VERSION = '0.5.0'; // version.json と必ずそろえる
+const APP_VERSION = '0.5.1'; // version.json と必ずそろえる
 const DEFAULT_SESSHIN_TYPES = ['向上接心', '相談接心'];
 
 // ---------- 小さな道具 ----------
@@ -878,7 +878,8 @@ async function viewSettings() {
           h('summary', {}, `${c.month.replace('-', '年')}月${c.tentative ? '（ご参考）' : ''}`),
           h('ul', { class: 'cal-events' }, c.events.map(e => h('li', {}, h('span', { class: 'd' }, fmtShort(e.date).slice(5)), e.title)))),
         h('button', { type: 'button', class: 'btn small', onclick: async () => {
-          if (!confirmDelete(`${c.month.replace('-', '年')}月のカレンダー`)) return;
+          // カレンダーは公式PDFから読み直せるので、OK/キャンセルだけの確認にする
+          if (!confirm(`${c.month.slice(0, 4)}年${Number(c.month.slice(5))}月のカレンダーを削除しますか？`)) return;
           await db.delete('calendars', c.month); viewSettings();
         } }, '削除'))))) : null),
     card(h('h2', {}, '接心の種類'), typeList,
